@@ -1,5 +1,23 @@
 ## 版本
 
+- **1.5.15** —— **后台模型跟随配置，图片按真实格式保存，审批不再静默**（合并社区 PR #18，见 #1 反馈帖）：
+  - **待审批不再静默**（`src/session-reader.js` + `src/agent-bridge.js`）：`readAssistantReply` 新增
+    `pendingApprovalIds`，跟踪 `approval/asked` / `approval/decided` 与 `turn/start`/`turn/end` 的重置；
+    回合里一旦有 DSH 审批在等，微信立刻提示「正在等待 DSH 审批。请在 DSH 界面处理，或在微信发 /cancel 结束本轮。」，
+    且**同一审批只报一次**（`notifiedApprovals` 去重）。有审批未决时不再把半截回复当作最终回复返回。
+  - **后台任务重新读取模型配置**（`src/index.js` + `src/agent-bridge.js`）：`config` 拆出 `compositionConfig` +
+    `readCurrentConfig()`，`chatRoute`/`memoryRoute`/`sideRoute` 与 `allowBackground` 都读实时配置；`#setup(route)` 的
+    route 用 `#resolveRoute`（`override ?? chatRoute() ?? #defaultRoute()`）解析，后台会话按**最终选中的** provider/model
+    复用（`summarize` 的 identity 用解析后的路由），清空设置卡的值能回到 profile 配置而不是卡在旧值。
+  - **入站图片按真实格式落盘**（`src/media/inbound.js`）：解密后按魔数识别 PNG/JPEG/WebP/GIF 决定扩展名
+    （`imageExtension`），无法识别的图片返回 `code: 'unsupported-image-format'` 并提示重发 PNG/JPEG，不再一律存成
+    `image.jpg`；`safeBaseName` 用 `MAX_BASE_NAME_LENGTH=120` 常量截断。
+  - **图片消息里的文字提示**：无媒体保存但有 prompt 时也把它拼进回合（`src/index.js` `createInboundHandler`）。
+  - 文档：README「危险工具提醒」「文档理解」两节、`docs/extras.md` 补充说明。
+  - 测试：`test/core.test.js`（`pendingApprovalIds` 只报当前回合未决）、`test/busy-turns.test.js`（审批提示只报一次并等回复）、
+    `test/session-routing.test.js`（后台会话跟随宿主默认模型变化）、`test/config-remote.test.js`（清空 proactive 模型立即生效）、
+    `test/inbound-media.test.js`（未命名 PNG 落 `.png` + 无法识别图片报错）。全量 1273 条通过。
+
 - **1.5.14** —— **长回合不再只有「正在输入」：模型可以中途主动说一句人话**（issue #10）：
   - **`weixin_say` 工具**：开了「实时汇报」后，模型在长回合里可以调用 `weixin_say("在查了，先回你一句")`，
     通过和最终回复完全相同的出站路径（`sendChunked`）发进同一个微信会话，不再让用户对着 `（thinking… (5m58s)）` 干等。

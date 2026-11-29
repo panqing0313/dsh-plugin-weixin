@@ -1,3 +1,26 @@
+## 合并社区 PR #18：后台模型跟随配置、图片按真实格式保存、审批不再静默（2026-11-29，1.5.15）
+
+#1 反馈帖下几条诉求的落地。Dev-Wiki 提的 PR #18（`fix/background-model-routing-15`）质量不错，方案改动小、测试齐，
+经过合并 main、本地全量验证后合入并随 1.5.15 一起发。
+
+- **待审批不再静默**：之前 DSH 发起审批时，插件把「有工具在跑」当成进度、但从不告诉用户「在等审批」，用户以为卡死。
+  `src/session-reader.js` 的 `readAssistantReply` 增加 `pendingApprovalIds`（跟踪 `approval/asked`/`approval/decided`，
+  `turn/start`/`turn/end` 清空）；`src/agent-bridge.js` 在 `#awaitReply` 与 late-reply 两个等回复的循环里，一旦发现有
+  未决审批就发一句「正在等待 DSH 审批。请在 DSH 界面处理，或在微信发 /cancel 结束本轮。」，并用 `notifiedApprovals`
+  去重，**同一审批只报一次**；有未决审批时不再把半截回复当最终回复返回。
+- **后台任务重新读取模型配置**：原来 `config` 在启动时被 `withSavedConfig` 合并一次，之后后台（summary/订阅/主动开口）
+  读的都是启动快照，设置卡改了「记忆模型 / 主动开口模型」要重启才生效。改为拆出 `compositionConfig` +
+  `readCurrentConfig()`，每次取实时配置；`#setup(route)` 用 `#resolveRoute`（`override ?? chatRoute() ?? #defaultRoute()`）
+  解析最终路由，`summarize` 的会话 identity 用**解析后**的 provider/model，所以清空设置卡的值能真的回到 profile 配置。
+- **入站图片按真实格式保存**：原来无文件名时一律存成 `image.jpg`，但实际字节可能是 PNG/WebP。新增 `imageExtension`
+  按魔数（PNG 签名 / JPEG `ffd8ff` / `GIF8xa` / `RIFF…WEBP`）识别，落盘用真实扩展名；识别不了就返回
+  `code: 'unsupported-image-format'` 请用户重发，而不是存一个 MIME 撒谎的文件。
+- **图片消息里的文字**也拼进回合（无媒体却有 prompt 时），`createInboundHandler` 里 `else if (prompt !== '') parts.push(prompt)`。
+
+测试：`test/core.test.js`、`test/busy-turns.test.js`、`test/session-routing.test.js`、`test/config-remote.test.js`、
+`test/inbound-media.test.js` 均有新增；本地带宿主依赖跑全量 **1273/1273**，`npm ci` 干净检出跑 **1210 pass / 63 skip**
+（宿主包缺失的 `hostTest` 自动跳过）。
+
 ## 给模型一个「中途说一句」的出口：`weixin_say` 实时汇报（2026-11-23，1.5.14）
 
 issue #10（Rlxzmdd）：用本地模型很慢，常见 `（thinking… (5m58s)）`，用户在微信里干等，看不出是卡住还是还在跑；
