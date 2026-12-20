@@ -1,3 +1,22 @@
+## 修 issue #23：DSH 0.3.0-rc.2 下设置卡 404，`typert-protocol` 升到 0.3（2026-12-20，1.5.16）
+
+issue #23（asd519627326，2026-12-12）：DSH `0.3.0-alpha.1` + 插件 `1.5.15` 下设置卡「读不到配置状态」，
+`POST /api/weixin/onboarding` / `startLogin` 全是 HTTP 404，而 `/api/agentPresets/list` 200。报告者已经定位到：
+`@deepseek-ai/dsh-typert-protocol@0.2.0-rc.2` 的 `provideInvocationAccessor` 读 `ctx.root`（cordis 4 已删，
+改 `ctx[Context.root]`）抛 `Error: cannot get property "root" without inject` → `TypertRemoteService` 构造在
+`super()` 后中断 → `typertRemote` undefined → 网关不认领命名空间。
+
+- **修法**：`package.json` 升 `@deepseek-ai/dsh-typert-protocol: 0.3.0-alpha.1`，并加它的 peer
+  `@deepseek-ai/cordis: ^4.2.0-alpha.4`；`package-lock.json` 重新生成（锁文件也补了 root 的 bin 与
+  peerDependencies 字段）。0.3.0-alpha.1 的 `bindTypertRemote` 用 `Context.is(ctx)` + `ctx[Context.root]`。
+- **验证**：装上 0.3.0-alpha.1 + cordis 4.2.0-alpha.4 后，`new TypertRemoteService`（含 `static inject = ['typert']`
+  的子类）构造成功、`typertRemote` 有值；`test/host-wiring.test.js` 3/3 在真 cordis Context 上过；全量 1273 条。
+- **`src/host-compat.js` 的 `TESTED_HOSTS` 加 `0.3.0-rc.2`**（本机宿主版本，`Info.plist` 0.3.0-rc.2，2026-12-14 换的），
+  `test/host-compat.test.js:65` 的「最新宿主」断言同步改成 `0.3.0-rc.2`。`docs/compatibility.md` 加
+  `1.5.16 / 0.3.0-rc.2` 行。
+- 这一版**没有**做 issue 里提的「未测试宿主硬拦截」：既有的「not in the tested list」提示 + onboarding `host` 步骤
+  已经够显眼，硬拦截反而会把只是没进表的好宿主挡在门外。
+
 ## 合并社区 PR #18：后台模型跟随配置、图片按真实格式保存、审批不再静默（2026-11-29，1.5.15）
 
 #1 反馈帖下几条诉求的落地。Dev-Wiki 提的 PR #18（`fix/background-model-routing-15`）质量不错，方案改动小、测试齐，

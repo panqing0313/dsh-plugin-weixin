@@ -17,7 +17,7 @@ import path from 'node:path'
  * Order is oldest-first; the settings card and `doctor` print the newest one
  * last, so a host that is one release behind reads as "we tested past it".
  */
-export const TESTED_HOSTS = Object.freeze(['0.2.1-rc.3', '0.2.1-rc.5', '0.2.2-rc.1'])
+export const TESTED_HOSTS = Object.freeze(['0.2.1-rc.3', '0.2.1-rc.5', '0.2.2-rc.1', '0.3.0-rc.2'])
 
 /** Where the desktop app records its version on macOS. */
 export const DEFAULT_INFO_PLIST = '/Applications/DeepSeek Harness.app/Contents/Info.plist'

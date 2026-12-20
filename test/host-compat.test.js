@@ -62,7 +62,7 @@ test('a version that is read is a version that is printed', () => {
 test('the newest release is the last thing in the list', () => {
   // The list is oldest-first by contract: the card and doctor print it in
   // order, and a reader takes the last entry as "tested through at least this".
-  assert.equal(TESTED_HOSTS.at(-1), '0.2.2-rc.1')
+  assert.equal(TESTED_HOSTS.at(-1), '0.3.0-rc.2')
   assert.ok(TESTED_HOSTS.includes('0.2.1-rc.5'), 'older hosts stay listed: they were tested too')
 })
 

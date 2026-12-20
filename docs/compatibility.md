@@ -13,6 +13,7 @@
 
 | 插件版本 | 宿主版本 | 验证到什么程度 |
 | --- | --- | --- |
+| `1.5.16` | `0.3.0-rc.2` | 修 issue #23：依赖升到 `@deepseek-ai/dsh-typert-protocol@0.3.0-alpha.1`（`ctx[Context.root]`，不再读被 cordis 4 删掉的 `ctx.root`）+ `@deepseek-ai/cordis@^4.2.0-alpha.4`，三种 `TypertRemoteService` 在 cordis 4.2 上构造成功、`typertRemote` 有值；本机（macOS，`0.3.0-rc.2`）`npm run doctor` 13 项 0 problem、`host app` 显示 `(tested)`；自动化 1273 条全绿（`npm ci` 后 1210 pass / 63 skip）。未在 Linux 的 `0.3.0-alpha.1` 上复测 → 见 #23 的回复 |
 | `1.5.12` | `0.2.2-rc.1` | 真机验证过（2026-11-05，本机就是这台宿主）：`npm run doctor` 14 项 0 problem、`host app` 显示 `(tested)`；设置卡九个页签与左侧栏「微信BOT」入口都在（座位名 `settings.section`/`sidebar.panellist`/`main`/`plugins.bundle.config` 未变、`@deepseek-ai/dsh-agent` 与 `dsh-llm` 仍可懒加载）；收发真实走通——当天 journal 里有 `phase: "settled"` 且 `delivery: "accepted"` 并带 `messageId` 的出站记录，说明入站轮询、allowlist、agent 桥与 1.5.11 新增的投递状态字段在这台宿主上都工作 |
 | `1.5.11` | `0.2.1-rc.5` | 修复 issue #13（journal 两步记投递状态、`sendOutcome()` 区分 accepted/unconfirmed、过期按账号记），自动化 1232 条全绿；这一版发布时本机已换到 `0.2.2-rc.1`，所以在 `0.2.1-rc.5` 上的真机复核由 1.5.10 及更早版本承担 |
 | `1.5.10` | `0.2.1-rc.5` | 工具提醒改成说人话；自动化 1227 条全绿，界面改动在设置卡同页，真机复核由 1.5.9 那一轮覆盖 |

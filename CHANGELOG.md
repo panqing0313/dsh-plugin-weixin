@@ -1,5 +1,21 @@
 ## 版本
 
+- **1.5.16** —— **DSH `0.3.0-rc.2` 下设置卡 404 修好了：`typert-protocol` 升到 0.3，`cordis` 4.2**（issue #23）：
+  - **根因**（issue #23 的报告者定位得很准）：插件精确依赖 `@deepseek-ai/dsh-typert-protocol@0.2.0-rc.2`，它的
+    `provideInvocationAccessor` 读 `ctx.root` —— cordis 4 已删掉这个属性，在插件上下文里抛
+    `Error: cannot get property "root" without inject`；`TypertRemoteService` 构造在 `super()` 注册服务之后、给
+    `this.typertRemote` 赋值之前就中断，留下「已注册但没有 typertRemote」的半成品服务 → API 网关不认领
+    `/api/weixin/*` → 设置卡 404。
+  - **修复**：`package.json` 依赖改成 `@deepseek-ai/dsh-typert-protocol: 0.3.0-alpha.1` + 新增
+    `@deepseek-ai/cordis: ^4.2.0-alpha.4`（`dsh-typert-protocol` 的 peer），锁文件同步刷新（`dsh-brand` /
+    `dsh-error` / `dsh-util-values` 一起到 0.3.0-alpha.1，`cosmokit` nested 1.10.1）。新版的
+    `bindTypertRemote` 用 `Context.is(ctx)` + `ctx[Context.root]`，在 cordis 4.2 上 `new TypertRemoteService` 构造成功。
+  - **`TESTED_HOSTS` 加 `0.3.0-rc.2`**（`src/host-compat.js`）：`npm run doctor` 的 `host app` 一行在 0.3.0-rc.2 上
+    现在显示 `(tested)`，不再是「not in the tested list」。
+  - 文档：`docs/compatibility.md` 加 `1.5.16 / 0.3.0-rc.2` 行；`docs/progress.md` 记这一轮。
+  - 测试：`test/host-compat.test.js` 的「最新宿主」断言改到 `0.3.0-rc.2`；全量 1273 条通过（`npm ci` 后
+    1210 pass / 63 skip）。
+
 - **1.5.15** —— **后台模型跟随配置，图片按真实格式保存，审批不再静默**（合并社区 PR #18，见 #1 反馈帖）：
   - **待审批不再静默**（`src/session-reader.js` + `src/agent-bridge.js`）：`readAssistantReply` 新增
     `pendingApprovalIds`，跟踪 `approval/asked` / `approval/decided` 与 `turn/start`/`turn/end` 的重置；

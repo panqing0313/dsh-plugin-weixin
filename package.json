@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-weixin",
-  "version": "1.5.15",
+  "version": "1.5.16",
   "icon": "./assets/icon-128.png",
   "description": "Weixin (personal WeChat, iLink Bot API) channel plugin for DeepSeek Harness — command a DSH agent from WeChat, with images, files and voice-note transcription.",
   "type": "module",
@@ -43,7 +43,8 @@
     "stickers": "node bin/stickers.mjs"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-typert-protocol": "0.2.0-rc.2",
+    "@deepseek-ai/cordis": "^4.2.0-alpha.4",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-alpha.1",
     "@deepseek-ai/schemastery": "~3.18.4",
     "qrcode-terminal": "^0.12.0"
   },
